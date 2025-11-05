@@ -1,0 +1,17 @@
+version: '3'
+services:
+  homeassistant:
+    image: homeassistant/home-assistant:latest
+    container_name: home-assistant
+    volumes:
+      - /portainer/Files/AppData/Config/homeassistant:/config
+    environment:
+      - TZ=Asia/Ho_Chi_Minh  # Timezone set to Hanoi, Vietnam
+    ports:
+      - "8123:8123"  # Host:Container port mapping
+    restart: unless-stopped
+    # Optional: If you need to access local devices (e.g., USB or Zigbee)
+    # devices:
+    #   - /dev/ttyUSB0:/dev/ttyUSB0
+    # privileged: true  # Uncomment if you need full device access (be cautious)
+    network_mode: host  # Recommended for Home Assistant to discover devices easily
