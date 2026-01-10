@@ -1,0 +1,941 @@
+title: Glances Server Monitor
+icon: mdi:server-network
+views:
+  - title: Main
+    type: custom:grid-layout
+    layout:
+      margin: 12px
+      grid-template-columns: 1fr 1fr 1fr
+      grid-template-areas: |
+        "header header header"
+        "overview overview overview"
+        "cpu memory swap"
+        "disk network processes"
+        "containers containers containers"
+        "system-overview system-overview system-overview"
+        "docker-detailed docker-detailed docker-detailed"
+      mediaquery:
+        - '(min-width: 768px) and (max-width: 1199px)':
+            grid-template-columns: 1fr 1fr
+            grid-template-areas: |
+              "header header"
+              "overview overview"
+              "cpu memory"
+              "swap disk"
+              "network processes"
+              "containers containers"
+              "system-overview system-overview"
+              "docker-detailed docker-detailed"
+        - '(max-width: 767px)':
+            grid-template-columns: 1fr
+            grid-template-areas: |
+              "header"
+              "overview"
+              "cpu"
+              "memory"
+              "swap"
+              "disk"
+              "network"
+              "processes"
+              "containers"
+              "system-overview"
+              "docker-detailed"
+    cards:
+      - type: custom:mushroom-title-card
+        title: 🖥️ Bedroom Server Monitoring
+        subtitle: Real-time System Metrics • Powered by Glances
+        view_layout:
+          grid-area: header
+        alignment: center
+        card_mod:
+          style: |
+            ha-card {
+              background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+              color: white !important;
+              box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4) !important;
+              border: none !important;
+              border-radius: 16px !important;
+              padding: 16px !important;
+            }
+            .title { 
+              font-size: 1.8rem !important; 
+              font-weight: 600 !important; 
+              color: #FFFFFF !important;
+              text-shadow: 0 0 10px rgba(255,255,255,0.5);
+            }
+            .subtitle { 
+              opacity: 0.9 !important; 
+              color: #E0E0E0 !important;
+            }
+      - type: custom:mushroom-chips-card
+        view_layout:
+          grid-area: overview
+        alignment: center
+        chips:
+          - type: entity
+            entity: sensor.192_168_5_211_uptime
+            name: Uptime
+            icon: mdi:clock-outline
+            icon_color: white
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, #FFC107 0%, #FF8F00 100%) !important;
+                  box-shadow: 0 2px 8px rgba(255, 193, 7, 0.4);
+                }
+                ha-icon {
+                  color: #FFFFFF !important;
+                  filter: drop-shadow(0 0 4px rgba(0,0,0,0.7));
+                }
+          - type: entity
+            entity: sensor.192_168_5_211_cpu_thermal_0_temperature
+            name: CPU Temp
+            icon: mdi:thermometer
+            icon_color: >
+              {% if
+              states('sensor.192_168_5_211_cpu_thermal_0_temperature')|float(0)
+              > 70 %}
+                red
+              {% elif
+              states('sensor.192_168_5_211_cpu_thermal_0_temperature')|float(0)
+              > 50 %}
+                orange
+              {% else %}
+                green
+              {% endif %}
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, #2196F3 0%, #0D47A1 100%) !important;
+                  box-shadow: 0 2px 8px rgba(33, 150, 243, 0.4);
+                }
+                ha-icon {
+                  color: #FFFFFF !important;
+                  filter: drop-shadow(0 0 4px rgba(0,0,0,0.7));
+                }
+          - type: entity
+            entity: sensor.192_168_5_211_cpu_load
+            name: Load
+            icon: mdi:cpu-64-bit
+            icon_color: white
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, #00BCD4 0%, #00838F 100%) !important;
+                  box-shadow: 0 2px 8px rgba(0, 188, 212, 0.4);
+                }
+                ha-icon {
+                  color: #FFFFFF !important;
+                  filter: drop-shadow(0 0 4px rgba(0,0,0,0.7));
+                }
+          - type: entity
+            entity: sensor.192_168_5_211_memory_usage
+            name: RAM
+            icon: mdi:memory
+            icon_color: white
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, #E91E63 0%, #C2185B 100%) !important;
+                  box-shadow: 0 2px 8px rgba(233, 30, 99, 0.4);
+                }
+                ha-icon {
+                  color: #FFFFFF !important;
+                  filter: drop-shadow(0 0 4px rgba(0,0,0,0.7));
+                }
+          - type: entity
+            entity: sensor.192_168_5_211_containers_active
+            name: Containers
+            icon: mdi:docker
+            icon_color: white
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, #03A9F4 0%, #0277BD 100%) !important;
+                  box-shadow: 0 2px 8px rgba(3, 169, 244, 0.4);
+                }
+                ha-icon {
+                  color: #FFFFFF !important;
+                  filter: drop-shadow(0 0 4px rgba(0,0,0,0.7));
+                }
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(30, 30, 30, 0.7) !important;
+              border: 2px solid rgba(255, 255, 255, 0.15) !important;
+              border-radius: 16px;
+              padding: 8px;
+              box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            }
+      - type: vertical-stack
+        view_layout:
+          grid-area: cpu
+        cards:
+          - type: custom:mushroom-title-card
+            title: 💻 CPU
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, rgba(33, 150, 243, 0.25) 0%, rgba(13, 71, 161, 0.25) 100%);
+                  border-left: 4px solid #2196F3;
+                  border-top: 1px solid rgba(33, 150, 243, 0.3);
+                  border-bottom: 1px solid rgba(33, 150, 243, 0.3);
+                  border-radius: 8px !important;
+                  padding: 8px 12px !important;
+                  box-shadow: inset 0 0 10px rgba(33, 150, 243, 0.2);
+                }
+                .title {
+                  color: #FFFFFF !important;
+                  font-weight: 600 !important;
+                }
+          - type: custom:apexcharts-card
+            chart_type: radialBar
+            header:
+              show: true
+              title: CPU Usage
+              show_states: true
+            series:
+              - entity: sensor.192_168_5_211_cpu_usage
+                name: CPU
+                min: 0
+                max: 100
+                color: '#00E5FF'
+            apex_config:
+              plotOptions:
+                radialBar:
+                  hollow:
+                    size: 60%
+                  dataLabels:
+                    name:
+                      fontSize: 16px
+                      color: '#FFFFFF'
+                    value:
+                      fontSize: 24px
+                      fontWeight: bold
+                      color: '#00E5FF'
+              fill:
+                type: gradient
+                gradient:
+                  shade: dark
+                  type: horizontal
+                  gradientToColors:
+                    - '#00B8D4'
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, rgba(33, 150, 243, 0.15) 0%, rgba(0, 188, 212, 0.15) 100%);
+                  border: 1px solid rgba(33, 150, 243, 0.4);
+                  border-radius: 12px;
+                  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+                }
+          - type: custom:apexcharts-card
+            graph_span: 8h
+            header:
+              show: true
+              title: CPU History
+              show_states: false
+            series:
+              - entity: sensor.192_168_5_211_cpu_usage
+                name: CPU %
+                color: '#00E5FF'
+                stroke_width: 3
+                group_by:
+                  func: avg
+                  duration: 5min
+            apex_config:
+              chart:
+                type: area
+                height: 200
+              stroke:
+                curve: smooth
+              fill:
+                type: solid
+                opacity: 0.6
+            card_mod:
+              style: |
+                ha-card {
+                  background: rgba(33, 150, 243, 0.1);
+                  border: 1px solid rgba(33, 150, 243, 0.3);
+                  border-radius: 12px;
+                }
+      - type: vertical-stack
+        view_layout:
+          grid-area: memory
+        cards:
+          - type: custom:mushroom-title-card
+            title: 🧠 Memory
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, rgba(233, 30, 99, 0.25) 0%, rgba(194, 24, 91, 0.25) 100%);
+                  border-left: 4px solid #E91E63;
+                  border-top: 1px solid rgba(233, 30, 99, 0.3);
+                  border-bottom: 1px solid rgba(233, 30, 99, 0.3);
+                  border-radius: 8px !important;
+                  padding: 8px 12px !important;
+                  box-shadow: inset 0 0 10px rgba(233, 30, 99, 0.2);
+                }
+                .title {
+                  color: #FFFFFF !important;
+                  font-weight: 600 !important;
+                }
+          - type: custom:mini-graph-card
+            entities:
+              - entity: sensor.192_168_5_211_memory_use
+                name: Used
+                color: '#FF00AA'
+              - entity: sensor.192_168_5_211_memory_free
+                name: Free
+                color: '#00E676'
+            hours_to_show: 8
+            points_per_hour: 6
+            height: 120
+            line_width: 3
+            animate: true
+            show:
+              labels: true
+              legend: true
+              fill: fade
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, rgba(233, 30, 99, 0.15) 0%, rgba(244, 143, 177, 0.15) 100%);
+                  border: 1px solid rgba(233, 30, 99, 0.4);
+                  border-radius: 12px;
+                }
+          - type: custom:apexcharts-card
+            graph_span: 8h
+            header:
+              show: true
+              title: Memory History
+              show_states: false
+            series:
+              - entity: sensor.192_168_5_211_memory_usage
+                name: Memory %
+                color: '#FF00AA'
+                stroke_width: 3
+                group_by:
+                  func: avg
+                  duration: 5min
+            apex_config:
+              chart:
+                type: area
+                height: 200
+              stroke:
+                curve: smooth
+              fill:
+                type: solid
+                opacity: 0.6
+            card_mod:
+              style: |
+                ha-card {
+                  background: rgba(233, 30, 99, 0.1);
+                  border: 1px solid rgba(233, 30, 99, 0.3);
+                  border-radius: 12px;
+                }
+      - type: vertical-stack
+        view_layout:
+          grid-area: swap
+        cards:
+          - type: custom:mushroom-title-card
+            title: 💾 Swap
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, rgba(255, 193, 7, 0.25) 0%, rgba(255, 143, 0, 0.25) 100%);
+                  border-left: 4px solid #FFC107;
+                  border-top: 1px solid rgba(255, 193, 7, 0.3);
+                  border-bottom: 1px solid rgba(255, 193, 7, 0.3);
+                  border-radius: 8px !important;
+                  padding: 8px 12px !important;
+                  box-shadow: inset 0 0 10px rgba(255, 193, 7, 0.2);
+                }
+                .title {
+                  color: #FFFFFF !important;
+                  font-weight: 600 !important;
+                }
+          - type: conditional
+            conditions:
+              - entity: sensor.192_168_5_211_swap_usage
+                state_not: '0'
+            card:
+              type: custom:apexcharts-card
+              chart_type: radialBar
+              header:
+                show: true
+                title: Swap Usage
+                show_states: true
+              series:
+                - entity: sensor.192_168_5_211_swap_usage
+                  name: Swap
+                  min: 0
+                  max: 100
+                  color: '#FFC107'
+              apex_config:
+                plotOptions:
+                  radialBar:
+                    hollow:
+                      size: 60%
+                    dataLabels:
+                      name:
+                        fontSize: 16px
+                        color: '#FFFFFF'
+                      value:
+                        fontSize: 24px
+                        fontWeight: bold
+                        color: '#FFC107'
+                fill:
+                  type: gradient
+                  gradient:
+                    shade: dark
+                    type: horizontal
+                    gradientToColors:
+                      - '#FFD54F'
+              card_mod:
+                style: |
+                  ha-card {
+                    background: linear-gradient(135deg, rgba(255, 193, 7, 0.15) 0%, rgba(255, 213, 79, 0.15) 100%);
+                    border: 1px solid rgba(255, 193, 7, 0.4);
+                    border-radius: 12px;
+                  }
+          - type: conditional
+            conditions:
+              - entity: sensor.192_168_5_211_swap_usage
+                state_not: '0'
+            card:
+              type: custom:apexcharts-card
+              graph_span: 8h
+              header:
+                show: true
+                title: Swap History
+                show_states: false
+              series:
+                - entity: sensor.192_168_5_211_swap_usage
+                  name: Swap %
+                  color: '#FFC107'
+                  stroke_width: 3
+                  group_by:
+                    func: avg
+                    duration: 5min
+              apex_config:
+                chart:
+                  type: area
+                  height: 200
+                stroke:
+                  curve: smooth
+                fill:
+                  type: solid
+                  opacity: 0.55
+              card_mod:
+                style: |
+                  ha-card {
+                    background: rgba(255, 193, 7, 0.1);
+                    border: 1px solid rgba(255, 193, 7, 0.3);
+                    border-radius: 12px;
+                  }
+      - type: vertical-stack
+        view_layout:
+          grid-area: disk
+        cards:
+          - type: custom:mushroom-title-card
+            title: 💿 Disk (/etc/hosts)
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, rgba(76, 175, 80, 0.25) 0%, rgba(56, 142, 60, 0.25) 100%);
+                  border-left: 4px solid #4CAF50;
+                  border-top: 1px solid rgba(76, 175, 80, 0.3);
+                  border-bottom: 1px solid rgba(76, 175, 80, 0.3);
+                  border-radius: 8px !important;
+                  padding: 8px 12px !important;
+                  box-shadow: inset 0 0 10px rgba(76, 175, 80, 0.2);
+                }
+                .title {
+                  color: #FFFFFF !important;
+                  font-weight: 600 !important;
+                }
+          - type: custom:apexcharts-card
+            chart_type: radialBar
+            header:
+              show: true
+              title: Disk Usage
+              show_states: true
+            series:
+              - entity: sensor.192_168_5_211_etc_hosts_disk_usage
+                name: Disk
+                min: 0
+                max: 100
+                color: '#00E676'
+            apex_config:
+              plotOptions:
+                radialBar:
+                  hollow:
+                    size: 60%
+                  dataLabels:
+                    name:
+                      fontSize: 16px
+                      color: '#FFFFFF'
+                    value:
+                      fontSize: 24px
+                      fontWeight: bold
+                      color: '#00E676'
+              fill:
+                type: gradient
+                gradient:
+                  shade: dark
+                  type: horizontal
+                  gradientToColors:
+                    - '#76FF03'
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, rgba(76, 175, 80, 0.15) 0%, rgba(129, 199, 132, 0.15) 100%);
+                  border: 1px solid rgba(76, 175, 80, 0.4);
+                  border-radius: 12px;
+                }
+          - type: horizontal-stack
+            cards:
+              - type: custom:mushroom-entity-card
+                entity: sensor.192_168_5_211_etc_hosts_disk_used
+                name: Used
+                icon: mdi:harddisk
+                icon_color: white
+                card_mod:
+                  style: |
+                    ha-card {
+                      background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+                      border: 1px solid rgba(255,255,255,0.2);
+                    }
+                    ha-icon {
+                      color: #FFFFFF !important;
+                      filter: drop-shadow(0 0 4px rgba(0,0,0,0.7));
+                    }
+                    .info * {
+                      color: #FFFFFF !important;
+                    }
+              - type: custom:mushroom-entity-card
+                entity: sensor.192_168_5_211_etc_hosts_disk_free
+                name: Free
+                icon: mdi:harddisk-outline
+                icon_color: white
+                card_mod:
+                  style: |
+                    ha-card {
+                      background: linear-gradient(135deg, #81C784 0%, #388E3C 100%);
+                      border: 1px solid rgba(255,255,255,0.2);
+                    }
+                    ha-icon {
+                      color: #FFFFFF !important;
+                      filter: drop-shadow(0 0 4px rgba(0,0,0,0.7));
+                    }
+                    .info * {
+                      color: #FFFFFF !important;
+                    }
+          - type: custom:apexcharts-card
+            graph_span: 8h
+            header:
+              show: true
+              title: Disk Usage History
+              show_states: false
+            series:
+              - entity: sensor.192_168_5_211_etc_hosts_disk_usage
+                name: Disk %
+                color: '#00E676'
+                stroke_width: 3
+                group_by:
+                  func: avg
+                  duration: 5min
+            apex_config:
+              chart:
+                type: area
+                height: 200
+              stroke:
+                curve: smooth
+              fill:
+                type: solid
+                opacity: 0.6
+            card_mod:
+              style: |
+                ha-card {
+                  background: rgba(76, 175, 80, 0.1);
+                  border: 1px solid rgba(76, 175, 80, 0.3);
+                  border-radius: 12px;
+                }
+      - type: vertical-stack
+        view_layout:
+          grid-area: network
+        cards:
+          - type: custom:mushroom-title-card
+            title: 🌐 Network
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, rgba(0, 188, 212, 0.25) 0%, rgba(0, 131, 143, 0.25) 100%);
+                  border-left: 4px solid #00BCD4;
+                  border-radius: 8px !important;
+                  padding: 8px 12px !important;
+                  box-shadow: inset 0 0 10px rgba(0, 188, 212, 0.2);
+                }
+                .title {
+                  color: #FFFFFF !important;
+                  font-weight: 600 !important;
+                }
+          - type: custom:mini-graph-card
+            entities:
+              - entity: sensor.192_168_5_211_eth0_rx
+                name: Download
+                color: '#FF746C'
+              - entity: sensor.192_168_5_211_eth0_tx
+                name: Upload
+                color: '#00BCD4'
+            hours_to_show: 24
+            points_per_hour: 2
+            height: 180
+            line_width: 3
+            animate: true
+            show:
+              labels: true
+              legend: true
+              fill: fade
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, rgba(0, 188, 212, 0.15) 0%, rgba(38, 198, 218, 0.15) 100%);
+                  border: 1px solid rgba(0, 188, 212, 0.4);
+                  border-radius: 12px;
+                }
+      - type: vertical-stack
+        view_layout:
+          grid-area: processes
+        cards:
+          - type: custom:mushroom-title-card
+            title: ⚙️ Processes
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, rgba(156, 39, 176, 0.25) 0%, rgba(123, 31, 162, 0.25) 100%);
+                  border-left: 4px solid #9C27B0;
+                  border-radius: 8px !important;
+                  padding: 8px 12px !important;
+                  box-shadow: inset 0 0 10px rgba(156, 39, 176, 0.2);
+                }
+                .title {
+                  color: #FFFFFF !important;
+                  font-weight: 600 !important;
+                }
+          - type: custom:mini-graph-card
+            entities:
+              - entity: sensor.192_168_5_211_running
+                name: Running
+                color: '#76FF03'
+              - entity: sensor.192_168_5_211_sleeping
+                name: Sleeping
+                color: '#2979FF'
+              - entity: sensor.192_168_5_211_threads
+                name: Threads
+                color: '#FF4081'
+            hours_to_show: 24
+            points_per_hour: 2
+            height: 180
+            line_width: 3
+            animate: true
+            show:
+              labels: true
+              legend: true
+              fill: fade
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, rgba(156, 39, 176, 0.15) 0%, rgba(171, 71, 188, 0.15) 100%);
+                  border: 1px solid rgba(156, 39, 176, 0.4);
+                  border-radius: 12px;
+                }
+      - type: vertical-stack
+        view_layout:
+          grid-area: containers
+        cards:
+          - type: custom:mushroom-title-card
+            title: 🐳 Docker Containers
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, rgba(3, 169, 244, 0.25) 0%, rgba(2, 119, 189, 0.25) 100%);
+                  border-left: 4px solid #03A9F4;
+                  border-radius: 8px !important;
+                  padding: 8px 12px !important;
+                  box-shadow: inset 0 0 10px rgba(3, 169, 244, 0.2);
+                }
+                .title {
+                  color: #FFFFFF !important;
+                  font-weight: 600 !important;
+                }
+          - type: horizontal-stack
+            cards:
+              - type: custom:mushroom-entity-card
+                entity: sensor.192_168_5_211_containers_active
+                name: Active
+                icon: mdi:docker
+                icon_color: white
+                card_mod:
+                  style: |
+                    ha-card {
+                      background: linear-gradient(135deg, #03A9F4 0%, #0277BD 100%);
+                      border: 1px solid rgba(255,255,255,0.3);
+                      box-shadow: 0 2px 8px rgba(3, 169, 244, 0.5);
+                    }
+                    ha-icon {
+                      color: #FFFFFF !important;
+                      filter: drop-shadow(0 0 4px rgba(0,0,0,0.7));
+                    }
+                    .info * {
+                      color: #FFFFFF !important;
+                    }
+              - type: custom:mushroom-entity-card
+                entity: sensor.192_168_5_211_containers_cpu_usage
+                name: CPU
+                icon: mdi:cpu-64-bit
+                icon_color: white
+                card_mod:
+                  style: |
+                    ha-card {
+                      background: linear-gradient(135deg, #FF5722 0%, #E64A19 100%);
+                      border: 1px solid rgba(255,255,255,0.3);
+                      box-shadow: 0 2px 8px rgba(255, 87, 34, 0.5);
+                    }
+                    ha-icon {
+                      color: #FFFFFF !important;
+                      filter: drop-shadow(0 0 4px rgba(0,0,0,0.7));
+                    }
+                    .info * {
+                      color: #FFFFFF !important;
+                    }
+              - type: custom:mushroom-entity-card
+                entity: sensor.192_168_5_211_containers_memory_used
+                name: Memory
+                icon: mdi:memory
+                icon_color: white
+                card_mod:
+                  style: |
+                    ha-card {
+                      background: linear-gradient(135deg, #9C27B0 0%, #7B1FA2 100%);
+                      border: 1px solid rgba(255,255,255,0.3);
+                      box-shadow: 0 2px 8px rgba(156, 39, 176, 0.5);
+                    }
+                    ha-icon {
+                      color: #FFFFFF !important;
+                      filter: drop-shadow(0 0 4px rgba(0,0,0,0.7));
+                    }
+                    .info * {
+                      color: #FFFFFF !important;
+                    }
+      - type: custom:apexcharts-card
+        view_layout:
+          grid-area: system-overview
+        header:
+          show: true
+          title: 📊 System Performance Overview (24h)
+          show_states: false
+        graph_span: 24h
+        span:
+          start: day
+        series:
+          - entity: sensor.192_168_5_211_cpu_usage
+            name: CPU %
+            color: '#00FFFF'
+            stroke_width: 4
+            group_by:
+              func: avg
+              duration: 10min
+          - entity: sensor.192_168_5_211_memory_usage
+            name: Memory %
+            color: '#FF00FF'
+            stroke_width: 4
+            group_by:
+              func: avg
+              duration: 10min
+          - entity: sensor.192_168_5_211_swap_usage
+            name: Swap %
+            color: '#FFFF00'
+            stroke_width: 3
+            group_by:
+              func: avg
+              duration: 10min
+        apex_config:
+          chart:
+            height: 350
+          legend:
+            show: true
+            position: top
+          stroke:
+            curve: smooth
+            width:
+              - 4
+              - 4
+              - 3
+          fill:
+            type: solid
+            opacity:
+              - 0.7
+              - 0.7
+              - 0.65
+          colors:
+            - '#00FFFF'
+            - '#FF00FF'
+            - '#FFFF00'
+        card_mod:
+          style: |
+            ha-card {
+              background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+              border: 2px solid rgba(102, 126, 234, 0.4);
+              border-radius: 16px;
+              box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            }
+      - type: vertical-stack
+        view_layout:
+          grid-area: docker-detailed
+        cards:
+          - type: custom:mushroom-title-card
+            title: 🐳 Individual Container CPU Usage
+            subtitle: Real-time per-container metrics
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(135deg, #03A9F4 0%, #0288D1 100%);
+                  color: white !important;
+                  border-radius: 16px !important;
+                  box-shadow: 0 4px 20px rgba(3, 169, 244, 0.6);
+                }
+                .title, .subtitle {
+                  color: #FFFFFF !important;
+                }
+          - type: custom:auto-entities
+            card:
+              type: custom:apexcharts-card
+              header:
+                show: false
+              graph_span: 4h
+              span:
+                start: hour
+              all_series_config:
+                stroke_width: 3
+                opacity: 0.9
+                type: area
+                curve: smooth
+                show:
+                  legend_value: false
+                  extremas: false
+              apex_config:
+                chart:
+                  height: 300
+                legend:
+                  show: true
+                  position: bottom
+                  fontSize: 13px
+                  fontWeight: 600
+                  markers:
+                    width: 12
+                    height: 12
+                stroke:
+                  curve: smooth
+                fill:
+                  type: solid
+                  opacity: 0.7
+                dataLabels:
+                  enabled: false
+                tooltip:
+                  shared: true
+            filter:
+              include:
+                - entity_id: sensor.dns_server_cpu_usage_total
+                  options:
+                    name: dns-server
+                    color: '#00B0FF'
+                    group_by:
+                      func: avg
+                      duration: 2min
+                - entity_id: sensor.epicgames_freegames_cpu_usage_total
+                  options:
+                    name: epicgames
+                    color: '#00E676'
+                    group_by:
+                      func: avg
+                      duration: 2min
+                - entity_id: sensor.glances_cpu_usage_total
+                  options:
+                    name: glances
+                    color: '#FF9100'
+                    group_by:
+                      func: avg
+                      duration: 2min
+                - entity_id: sensor.heimdall_cpu_usage_total
+                  options:
+                    name: heimdall
+                    color: '#651FFF'
+                    group_by:
+                      func: avg
+                      duration: 2min
+                - entity_id: sensor.home_assistant_cpu_usage_total
+                  options:
+                    name: home-assistant
+                    color: '#FF4081'
+                    group_by:
+                      func: avg
+                      duration: 2min
+                - entity_id: sensor.portainer_cpu_usage_total
+                  options:
+                    name: portainer
+                    color: '#18FFFF'
+                    group_by:
+                      func: avg
+                      duration: 2min
+                - entity_id: sensor.qbittorrent_cpu_usage_total
+                  options:
+                    name: qbittorrent
+                    color: '#76FF03'
+                    group_by:
+                      func: avg
+                      duration: 2min
+                - entity_id: sensor.samba_cpu_usage_total
+                  options:
+                    name: samba
+                    color: '#FFAB40'
+                    group_by:
+                      func: avg
+                      duration: 2min
+                - entity_id: sensor.speedtest_tracker_cpu_usage_total
+                  options:
+                    name: speedtest
+                    color: '#536DFE'
+                    group_by:
+                      func: avg
+                      duration: 2min
+                - entity_id: sensor.stremio_cpu_usage_total
+                  options:
+                    name: stremio
+                    color: '#FF1744'
+                    group_by:
+                      func: avg
+                      duration: 2min
+                - entity_id: sensor.uptime_kuma_cpu_usage_total
+                  options:
+                    name: uptime-kuma
+                    color: '#00E5FF'
+                    group_by:
+                      func: avg
+                      duration: 2min
+                - entity_id: sensor.watchtower_cpu_usage_total
+                  options:
+                    name: watchtower
+                    color: '#E040FB'
+                    group_by:
+                      func: avg
+                      duration: 2min
+            sort:
+              method: name
+            card_mod:
+              style: |
+                ha-card {
+                  background: rgba(3, 169, 244, 0.1);
+                  border: 1px solid rgba(3, 169, 244, 0.4);
+                  border-radius: 12px;
+                }
